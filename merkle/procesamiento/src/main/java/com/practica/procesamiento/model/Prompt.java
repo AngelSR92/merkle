@@ -13,7 +13,7 @@ public class Prompt {
     @Column(length = 4000)
     private String texto;
     private String estado = "PENDIENTE";
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_trabajo")
     @JsonIgnore
     private Trabajo trabajo;

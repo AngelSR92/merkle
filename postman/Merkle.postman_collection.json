@@ -1,0 +1,330 @@
+{
+  "info": {
+    "name": "Merkle - Sprints 1 y 2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "trabajoId",
+      "value": "1"
+    },
+    {
+      "key": "promptId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "S1 - Importar CSV",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('trabajoId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/trabajos/importar",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "trabajos",
+            "importar"
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "preguntas.csv"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "S2 - Trabajos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/trabajos",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "trabajos"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S2 - Un trabajo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/trabajos/{{trabajoId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "trabajos",
+            "{{trabajoId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S2 - Trabajo inexistente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/trabajos/999999",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "trabajos",
+            "999999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S2 - Prompts del trabajo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('promptId', pm.response.json()[0].id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/trabajos/{{trabajoId}}/prompts",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "trabajos",
+            "{{trabajoId}}",
+            "prompts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S2 - Prueba OpenAI",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+              "pm.test('Hay texto', () => pm.expect(pm.response.json().respuesta).to.not.be.empty);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base}}/procesamiento/prueba-openai",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "procesamiento",
+            "prueba-openai"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"prompt\": \"Explica en una frase qué es Oracle\"}"
+        }
+      }
+    },
+    {
+      "name": "S2 - Procesar un prompt",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+              "pm.test('Es la respuesta de ese prompt', () => pm.expect(pm.response.json().promptId).to.eql(Number(pm.collectionVariables.get('promptId'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/procesamiento/prompts/{{promptId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "procesamiento",
+            "prompts",
+            "{{promptId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S2 - No se procesa dos veces",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/procesamiento/prompts/{{promptId}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "procesamiento",
+            "prompts",
+            "{{promptId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S2 - Respuestas del trabajo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve 200', () => pm.response.to.have.status(200));",
+              "pm.test('Hay una respuesta', () => pm.expect(pm.response.json()).to.have.length(1));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/trabajos/{{trabajoId}}/respuestas",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "trabajos",
+            "{{trabajoId}}",
+            "respuestas"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S2 - Progreso",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Devuelve 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/trabajos/{{trabajoId}}/progreso",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "trabajos",
+            "{{trabajoId}}",
+            "progreso"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -14,7 +14,7 @@ public class Respuesta {
     @Lob
     private String contenido;
     private LocalDateTime fechaHora = LocalDateTime.now();
-    @OneToOne(optional = false)
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_prompt", unique = true)
     @JsonIgnore
     private Prompt prompt;
@@ -24,5 +24,6 @@ public class Respuesta {
     public void setContenido(String contenido) { this.contenido = contenido; }
     public LocalDateTime getFechaHora() { return fechaHora; }
     public Prompt getPrompt() { return prompt; }
+    public Long getPromptId() { return prompt.getId(); }
     public void setPrompt(Prompt prompt) { this.prompt = prompt; }
 }

@@ -19,4 +19,4 @@ public class TrabajoController {
     public ResponseEntity<Trabajo> importar(@RequestParam("file") MultipartFile file) {
         return ResponseEntity.status(HttpStatus.CREATED).body(importacionService.importar(file));
     }
-}}
+}
